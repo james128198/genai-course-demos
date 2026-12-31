@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT 如何寫出文字？— 互動式教學</title>
+  <meta name="description" content="深入了解人工智慧 ChatGPT 的文字生成原理。透過互動式視覺化，一步步看懂 AI 如何逐詞選擇、產生文字。">
+  <meta property="og:title" content="ChatGPT 如何寫出文字？— 互動式教學">
+  <meta property="og:description" content="透過互動式視覺化，一步步看懂 AI 如何選詞、造句。">
+  <meta property="og:type" content="article">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════
+       1. Custom Properties
+       ═══════════════════════════════════════ */
+    :root {
+      --bg: #f7f6f3;
+      --bg-warm: #f0eeea;
+      --surface: #ffffff;
+      --text-primary: #1a1a2e;
+      --text-secondary: #52525b;
+      --text-muted: #a1a1aa;
+      --accent-human: #6366f1;
+      --accent-human-light: #eef2ff;
+      --accent-ai: #0d9488;
+      --accent-ai-light: #ccfbf1;
+      --accent-ai-soft: #f0fdfa;
+      --bar-top: #0d9488;
+      --bar-other: #c7d2d8;
+      --border: #e4e4e7;
+      --error-bg: #fef2f2;
+      --error-text: #dc2626;
+      --error-border: #fca5a5;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --warning-text: #92400e;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
+      --shadow-lg: 0 8px 30px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* ═══════════════════════════════════════
+       2. Reset & Base
+       ═══════════════════════════════════════ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.7;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ═══════════════════════════════════════
+       3. Layout Utilities
+       ═══════════════════════════════════════ */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ═══════════════════════════════════════
+       4. Hero
+       ═══════════════════════════════════════ */
+    .hero {
+      padding: 7rem 2rem 4.5rem;
+      text-align: center;
+      background: linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+    }
+
+    .hero-label {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent-ai);
+      margin-bottom: 1.8rem;
+      padding: 0.35rem 1rem;
+      background: var(--accent-ai-soft);
+      border-radius: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    /* ═══════════════════════════════════════
+       5. Intro
+       ═══════════════════════════════════════ */
+    .intro {
+      padding: 3rem 0 2rem;
+    }
+
+    .intro p {
+      font-size: 1.08rem;
+      line-height: 2;
+      color: var(--text-secondary);
+      margin-bottom: 1.2rem;
+    }
+
+    .scroll-cue {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 3rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      gap: 0.5rem;
+      animation: float 2.5s ease-in-out infinite;
+    }
+
+    .scroll-cue svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--text-muted);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* ═══════════════════════════════════════
+       6. Scrollytelling: Container
+       ═══════════════════════════════════════ */
+    .scrolly {
+      padding: 4rem 0 6rem;
+    }
+
+    .scrolly-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 38fr 58fr;
+      gap: 3rem;
+    }
+
+    /* ═══════════════════════════════════════
+       7. Scrollytelling: Steps
+       ═══════════════════════════════════════ */
+    .scrolly-steps {
+      position: relative;
+    }
+
+    .step {
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 65vh;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border-left: 3px solid transparent;
+      box-shadow: var(--shadow-sm);
+      opacity: 0.35;
+      transition: opacity 0.5s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .step:first-child {
+      margin-top: 25vh;
+    }
+
+    .step:last-child {
+      margin-bottom: 55vh;
+    }
+
+    .step.active {
+      opacity: 1;
+      border-left-color: var(--accent-ai);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step p {
+      font-size: 1.05rem;
+      line-height: 1.95;
+      color: var(--text-secondary);
+    }
+
+    .step .keyword {
+      color: var(--accent-ai);
+      font-weight: 600;
+    }
+
+    .step a {
+      color: var(--accent-ai);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* ═══════════════════════════════════════
+       8. Scrollytelling: Sticky Panel
+       ═══════════════════════════════════════ */
+    .scrolly-panel {
+      position: relative;
+    }
+
+    .chat-panel {
+      position: sticky;
+      top: 12vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+      transition: opacity 0.3s ease;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════
+       9. Chat Messages
+       ═══════════════════════════════════════ */
+    .chat-message {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .chat-icon {
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+
+    .chat-icon.human {
+      background: var(--accent-human);
+    }
+
+    .chat-icon.ai {
+      background: var(--accent-ai);
+    }
+
+    .chat-text {
+      padding-top: 0.45rem;
+      font-size: 0.98rem;
+      line-height: 1.75;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-question {
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: opacity 0.3s ease;
+    }
+
+    .chat-response {
+      color: var(--text-primary);
+      position: relative;
+    }
+
+    .response-word {
+      display: inline;
+    }
+
+    .new-word {
+      color: var(--accent-ai);
+      font-weight: 600;
+      animation: wordPop 0.4s ease;
+    }
+
+    @keyframes wordPop {
+      0% { opacity: 0; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--accent-ai);
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .human-cursor {
+      background: var(--accent-human);
+    }
+
+    .typed-word {
+      animation: typeFade 0.15s ease;
+    }
+
+    @keyframes typeFade {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════
+       10. Error Highlight
+       ═══════════════════════════════════════ */
+    .error-text {
+      background: var(--error-bg);
+      color: var(--error-text);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border-bottom: 2px solid var(--error-border);
+      font-weight: 600;
+      text-decoration: line-through;
+      text-decoration-color: var(--error-text);
+    }
+
+    .error-correction {
+      color: var(--accent-ai);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .error-note {
+      margin-top: 1.2rem;
+      padding: 0.85rem 1.1rem;
+      background: var(--warning-bg);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--warning-border);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--warning-text);
+      display: none;
+    }
+
+    /* ═══════════════════════════════════════
+       11. Candidates Section
+       ═══════════════════════════════════════ */
+    .candidates-section {
+      margin-top: 1.6rem;
+      padding: 1.2rem 1.3rem;
+      background: #f8fafb;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .candidates-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .candidates-label-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent-ai);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .candidate-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .candidate-row {
+      display: grid;
+      grid-template-columns: 3.2rem 1fr 2.8rem;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.4rem 0;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .candidate-row.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .candidate-word {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .bar-container {
+      height: 22px;
+      background: #eef1f4;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      width: 0;
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bar-fill.top {
+      background: linear-gradient(90deg, var(--bar-top), #2dd4bf);
+    }
+
+    .bar-fill.other {
+      background: var(--bar-other);
+    }
+
+    .candidate-score {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: right;
+      opacity: 0;
+      transition: opacity 0.4s ease 0.3s;
+    }
+
+    .candidate-score.visible {
+      opacity: 1;
+    }
+
+    .candidate-score.top {
+      color: var(--bar-top);
+    }
+
+    /* ═══════════════════════════════════════
+       12. Conclusion
+       ═══════════════════════════════════════ */
+    .conclusion {
+      padding: 5rem 0 4rem;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .conclusion h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 2.5rem;
+      text-align: center;
+      letter-spacing: -0.01em;
+    }
+
+    .key-points {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .key-point {
+      padding: 1.8rem 1.5rem;
+      background: var(--bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .key-point:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .point-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-ai-light);
+      color: var(--accent-ai);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .key-point h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      line-height: 1.5;
+    }
+
+    .key-point p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .conclusion-note {
+      text-align: center;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.8;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ═══════════════════════════════════════
+       13. Footer
+       ═══════════════════════════════════════ */
+    footer {
+      padding: 2.5rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      line-height: 1.7;
+    }
+
+    footer a {
+      color: var(--accent-ai);
+      text-decoration: none;
+    }
+
+    /* ═══════════════════════════════════════
+       14. Responsive
+       ═══════════════════════════════════════ */
+    @media (max-width: 900px) {
+      .scrolly-inner {
+        display: flex;
+        flex-direction: column-reverse;
+        gap: 0;
+        padding: 0;
+      }
+
+      .scrolly-panel {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 0.8rem;
+        background: var(--bg);
+      }
+
+      .chat-panel {
+        position: relative;
+        top: auto;
+        padding: 1.3rem;
+        border-radius: var(--radius-md);
+        max-height: none;
+      }
+
+      .scrolly-steps {
+        padding: 0 1.2rem;
+      }
+
+      .step {
+        margin-bottom: 45vh;
+      }
+
+      .step:first-child {
+        margin-top: 8vh;
+      }
+
+      .step:last-child {
+        margin-bottom: 35vh;
+      }
+
+      .key-points {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 5rem 1.5rem 3rem;
+      }
+
+      .candidates-section {
+        padding: 1rem;
+      }
+
+      .candidate-row {
+        grid-template-columns: 2.8rem 1fr 2.5rem;
+        gap: 0.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero h1 {
+        font-size: 1.7rem;
+      }
+
+      .chat-panel {
+        padding: 1rem;
+      }
+
+      .chat-icon {
+        width: 30px;
+        height: 30px;
+        font-size: 0.6rem;
+      }
+
+      .chat-text {
+        font-size: 0.9rem;
+      }
+
+      .step p {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ════════════════════════════════════════
+       HERO
+       ════════════════════════════════════════ -->
+  <header class="hero">
+    <div class="hero-label">互動式教學</div>
+    <h1>ChatGPT 如何寫出文字？</h1>
+    <p class="hero-subtitle">一步步了解人工智慧的文字生成原理</p>
+  </header>
+
+  <!-- ════════════════════════════════════════
+       INTRO
+       ════════════════════════════════════════ -->
+  <section class="intro">
+    <div class="container">
+      <p>
+        您可能聽過 ChatGPT，也可能已經用過它來寫信、查資料，甚至翻譯文件。但您有沒有想過，它究竟是怎麼「寫出」這些看起來如此流暢的文字的？
+      </p>
+      <p>
+        它並不像人類一樣思考語言，而是透過一套精密的數學機制，一個詞、一個詞地選擇接下來該寫什麼。這個互動式教學將帶您親眼看見這個過程是如何運作的。
+      </p>
+      <div class="scroll-cue">
+        <span>向下捲動開始探索</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       SCROLLYTELLING
+       ════════════════════════════════════════ -->
+  <main class="scrolly" id="scrolly">
+    <div class="scrolly-inner">
+
+      <!-- Steps (Left column on desktop, below on mobile) -->
+      <div class="scrolly-steps" id="scrollySteps">
+
+        <div class="step" data-step="0">
+          <p>像 ChatGPT 這樣的人工智慧在撰寫文字時，會針對每一個詞的位置考慮<span class="keyword">許多不同的選項</span>，同時參考它已經寫出的回應以及您所提出的問題。</p>
+        </div>
+
+        <div class="step" data-step="1">
+          <p>它會從這些選項中<span class="keyword">選擇一個</span>，加入回應中，然後繼續處理下一個位置——新的一組選項又出現了。但它究竟是怎麼決定要選哪一個的呢？</p>
+        </div>
+
+        <div class="step" data-step="2">
+          <p>答案是：它會為每個選項計算一個<span class="keyword">「分數」</span>，代表該詞彙接在目前文字後面的可能性高低。這些分數是根據它在訓練過程中閱讀過的大量人類文本計算而來的。</p>
+        </div>
+
+        <div class="step" data-step="3">
+          <p>ChatGPT 建立在所謂的「<span class="keyword">大型語言模型</span>」之上。它會選擇分數最高的詞彙，將其加入回應中，然後繼續處理下一個位置。</p>
+        </div>
+
+        <div class="step" data-step="4">
+          <p>這個過程會<span class="keyword">不斷重複</span>。每選完一個詞，AI 就會根據目前已經寫出的所有文字，重新計算下一個位置的候選詞彙與分數。</p>
+        </div>
+
+        <div class="step" data-step="5">
+          <p>每一步都遵循著<span class="keyword">相同的原理</span>：列出選項、計算分數、選擇最高分的詞彙。就像這樣，一個詞接著一個詞，逐漸組成完整的句子。</p>
+        </div>
+
+        <div class="step" data-step="6">
+          <p>它的每一次選擇，都是由<span class="keyword">複雜的數學運算</span>與大量的訓練資料所決定的。也正因如此，它經常能產生既通順又看似正確的文字。</p>
+        </div>
+
+        <div class="step" data-step="7">
+          <p>模型最終產出的文字通常非常流暢，讓人覺得它彷彿真的<span class="keyword">「理解」</span>自己在說什麼 —— 但事實上，它只是一台非常精密的「<span class="keyword">文字預測機器</span>」。</p>
+        </div>
+
+      </div>
+
+      <!-- Sticky Panel (Right column on desktop, top on mobile) -->
+      <div class="scrolly-panel">
+        <div class="chat-panel" id="chatPanel">
+
+          <!-- Human message -->
+          <div class="chat-message">
+            <div class="chat-icon human">人類</div>
+            <div class="chat-text chat-question"><span id="chatQuestion"></span><span class="cursor human-cursor" id="humanCursor" style="display:none;"></span></div>
+          </div>
+
+          <!-- AI message -->
+          <div class="chat-message">
+            <div class="chat-icon ai">AI</div>
+            <div class="chat-text chat-response">
+              <span id="aiOutput"></span><span class="cursor" id="cursor" style="display:none;"></span>
+            </div>
+          </div>
+
+          <!-- Candidates section -->
+          <div class="candidates-section" id="candidatesSection" style="display:none;">
+            <div class="candidates-label">
+              <span class="candidates-label-dot"></span>
+              <span id="candidatesLabel">AI 正在考慮下一個詞彙⋯</span>
+            </div>
+            <div class="candidate-list" id="candidateList"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ════════════════════════════════════════
+       CONCLUSION
+       ════════════════════════════════════════ -->
+  <section class="conclusion">
+    <div class="container">
+      <h2>重點回顧</h2>
+      <div class="key-points">
+
+        <div class="key-point">
+          <span class="point-number">1</span>
+          <h3>逐詞選擇，而非「理解」</h3>
+          <p>ChatGPT 透過計算每個詞彙出現的機率來逐步生成文字。它並不真正理解語言的意思，只是在做統計預測。</p>
+        </div>
+
+        <div class="key-point">
+          <span class="point-number">2</span>
+          <h3>數學與資料驅動</h3>
+          <p>每一次選詞都由複雜的數學模型與海量訓練資料決定。這就是為什麼它通常能寫出流暢通順的文字。</p>
+        </div>
+
+        <div class="key-point">
+          <span class="point-number">3</span>
+          <h3>自信但可能出錯</h3>
+          <p>AI 可能產出看似正確但實際錯誤的內容，它本身並不知道自己說錯了 —— 這種現象被稱為「幻覺」（Hallucination）。</p>
+        </div>
+
+      </div>
+      <p class="conclusion-note">
+        下次使用 ChatGPT 時，請記得：它寫出的每一個字都是數學計算的結果，而不是真正的思考。對於重要的資訊，永遠值得再次查證。
+      </p>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════
+       FOOTER
+       ════════════════════════════════════════ -->
+  <footer>
+    <div class="container">
+      本教學內容改編自
+      <a href="https://www.nytimes.com/interactive/2023/02/17/business/ai-text-detection.html" target="_blank" rel="noopener">
+        The New York Times 互動報導
+      </a>
+      ，經重新設計並翻譯為繁體中文，供教育用途使用。
+    </div>
+  </footer>
+
+
+  <!-- ════════════════════════════════════════
+       JAVASCRIPT
+       ════════════════════════════════════════ -->
+  <script>
+    /* ═══════════════════════════════════════
+       Step Configuration Data
+       ═══════════════════════════════════════ */
+    const stepsConfig = [
+      {
+        // Step 0: Show candidate words, no scores
+        question: '誰是林書豪？',
+        response: '林書豪是',
+        responseTokens: ['林書豪', '是'],
+        highlight: null,
+        showCandidates: true,
+        showScores: false,
+        label: 'AI 正在考慮下一個詞彙⋯',
+        candidates: [
+          { word: '一位', score: 55 },
+          { word: '美國', score: 8 },
+          { word: '台灣', score: 3 },
+          { word: '知名', score: 0.5 },
+        ],
+      },
+      {
+        // Step 1: Select "一位" directly (no scores), show new candidates without scores
+        question: '誰是林書豪？',
+        response: '林書豪是一位',
+        highlight: '一位',
+        showCandidates: true,
+        showScores: false,
+        label: '選擇了「一位」，接著要選下一個詞',
+        candidates: [
+          { word: '美籍', score: 40 },
+          { word: '職業', score: 15 },
+          { word: '台灣', score: 10 },
+          { word: '著名', score: 5 },
+          { word: '華裔', score: 0.5 },
+        ],
+      },
+      {
+        // Step 2: Reveal scores on same candidates (aha moment!)
+        question: '誰是林書豪？',
+        response: '林書豪是一位',
+        highlight: null,
+        showCandidates: true,
+        showScores: true,
+        label: '每個選項都有一個「可能性分數」',
+        candidates: [
+          { word: '美籍', score: 40 },
+          { word: '職業', score: 15 },
+          { word: '台灣', score: 10 },
+          { word: '著名', score: 5 },
+          { word: '華裔', score: 0.5 },
+        ],
+      },
+      {
+        // Step 3: Select "美籍", new candidates
+        question: '誰是林書豪？',
+        response: '林書豪是一位美籍',
+        highlight: '美籍',
+        showCandidates: true,
+        showScores: true,
+        label: '選擇「美籍」，繼續選下一個詞',
+        candidates: [
+          { word: '台裔', score: 50 },
+          { word: '華裔', score: 20 },
+          { word: '籃球', score: 5 },
+          { word: '亞裔', score: 0.5 },
+        ],
+      },
+      {
+        // Step 4: Select "台裔", new candidates
+        question: '誰是林書豪？',
+        response: '林書豪是一位美籍台裔',
+        highlight: '台裔',
+        showCandidates: true,
+        showScores: true,
+        label: '選擇「台裔」，繼續選下一個詞',
+        candidates: [
+          { word: '職業', score: 48 },
+          { word: '專業', score: 12 },
+          { word: '籃球', score: 8 },
+          { word: '的', score: 0.5 },
+        ],
+      },
+      {
+        // Step 5: Select "職業", new candidates
+        question: '誰是林書豪？',
+        response: '林書豪是一位美籍台裔職業',
+        highlight: '職業',
+        showCandidates: true,
+        showScores: true,
+        label: '選擇「職業」，繼續選下一個詞',
+        candidates: [
+          { word: '籃球員', score: 55 },
+          { word: '籃球', score: 15 },
+          { word: '球員', score: 8 },
+          { word: '運動員', score: 0.5 },
+        ],
+      },
+      {
+        // Step 6: Rapid completion
+        question: '誰是林書豪？',
+        response: '林書豪是一位美籍台裔職業',
+        showCandidates: false,
+        typing: [
+          '籃球員', '，',
+          '曾在', 'NBA', '效力', '多支', '球隊', '，',
+          '包括', '紐約尼克隊', '、',
+          '休士頓火箭隊', '、',
+          '洛杉磯湖人隊', '和',
+          '布魯克林籃網隊', '等', '。',
+          '他', '最為人知的是',
+          '2012年', '在', '紐約尼克隊',
+          '掀起的', '「林來瘋」',
+          '（Linsanity）', '熱潮', '，',
+          '當時', '他從', '一名',
+          '默默無聞的', '替補球員', '，',
+          '一躍成為', '先發', '控球後衛', '，',
+          '帶領', '球隊', '取得',
+          '驚人的', '七連勝', '，',
+          '震驚了', '全球體壇', '。',
+          '林書豪', '畢業於', '哈佛大學', '，',
+          '是', '極少數', '進入', 'NBA', '的',
+          '常春藤聯盟', '球員', '之一', '。',
+          '他的', '成功故事',
+          '激勵了', '無數', '亞裔', '年輕人',
+          '勇敢追夢', '，',
+          '證明了', '即使', '面對',
+          '重重', '偏見', '與', '質疑', '，',
+          '只要', '堅持不懈', '，',
+          '終能', '在', '最高殿堂',
+          '證明', '自己的', '實力', '，',
+          '創造', '屬於自己的', '傳奇', '。',
+        ],
+      },
+      {
+        // Step 7: Final — full response visible
+        question: '誰是林書豪？',
+        response: '林書豪是一位美籍台裔職業籃球員，曾在NBA效力多支球隊，包括紐約尼克隊、休士頓火箭隊、洛杉磯湖人隊和布魯克林籃網隊等。他最為人知的是2012年在紐約尼克隊掀起的「林來瘋」（Linsanity）熱潮，當時他從一名默默無聞的替補球員，一躍成為先發控球後衛，帶領球隊取得驚人的七連勝，震驚了全球體壇。林書豪畢業於哈佛大學，是極少數進入NBA的常春藤聯盟球員之一。他的成功故事激勵了無數亞裔年輕人勇敢追夢，證明了即使面對重重偏見與質疑，只要堅持不懈，終能在最高殿堂證明自己的實力，創造屬於自己的傳奇。',
+        showCandidates: false,
+      },
+    ];
+
+    /* ═══════════════════════════════════════
+       DOM References
+       ═══════════════════════════════════════ */
+    const chatQuestion = document.getElementById('chatQuestion');
+    const humanCursor = document.getElementById('humanCursor');
+    const aiOutput = document.getElementById('aiOutput');
+    const cursor = document.getElementById('cursor');
+    const candidatesSection = document.getElementById('candidatesSection');
+    const candidatesLabel = document.getElementById('candidatesLabel');
+    const candidateList = document.getElementById('candidateList');
+
+    /* ═══════════════════════════════════════
+       State
+       ═══════════════════════════════════════ */
+    let currentStep = -1;
+    let typingTimers = [];
+    let questionTyped = false;
+
+    /* ═══════════════════════════════════════
+       Render Functions
+       ═══════════════════════════════════════ */
+    function stopTyping() {
+      typingTimers.forEach(id => clearTimeout(id));
+      typingTimers = [];
+    }
+
+    function formatScore(score) {
+      return score < 1 ? '<1%' : Math.round(score) + '%';
+    }
+
+    function renderCandidates(candidates, showScores) {
+      const maxScore = Math.max(...candidates.map(c => c.score));
+      candidateList.innerHTML = '';
+
+      const rows = [];
+
+      candidates.forEach((c, i) => {
+        const row = document.createElement('div');
+        row.className = 'candidate-row';
+
+        const wordEl = document.createElement('span');
+        wordEl.className = 'candidate-word';
+        wordEl.textContent = c.word;
+
+        const barContainer = document.createElement('div');
+        barContainer.className = 'bar-container';
+
+        const barFill = document.createElement('div');
+        barFill.className = 'bar-fill ' + (i === 0 ? 'top' : 'other');
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'candidate-score' + (i === 0 ? ' top' : '');
+        scoreEl.textContent = formatScore(c.score);
+
+        barContainer.appendChild(barFill);
+        row.appendChild(wordEl);
+        row.appendChild(barContainer);
+        row.appendChild(scoreEl);
+        candidateList.appendChild(row);
+
+        rows.push({ row, barFill, scoreEl, score: c.score, maxScore, i });
+      });
+
+      /* Trigger staggered animation */
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          rows.forEach(({ row, barFill, scoreEl, score, maxScore, i }) => {
+            const delay = i * 65;
+            const tid = setTimeout(() => {
+              row.classList.add('visible');
+              if (showScores) {
+                barFill.style.width = (score / maxScore) * 100 + '%';
+                scoreEl.classList.add('visible');
+              }
+            }, delay);
+            typingTimers.push(tid);
+          });
+        });
+      });
+    }
+
+    function showAIResponse(config) {
+      /* ---- Candidates ---- */
+      if (config.showCandidates) {
+        candidatesSection.style.display = '';
+        candidatesLabel.textContent = config.label || '';
+        renderCandidates(config.candidates, config.showScores);
+      } else {
+        candidatesSection.style.display = 'none';
+        candidateList.innerHTML = '';
+      }
+
+      /* ---- Response text ---- */
+      if (config.typing) {
+        cursor.style.display = '';
+        aiOutput.textContent = config.response;
+        const words = config.typing;
+        words.forEach((word, i) => {
+          const tid = setTimeout(() => {
+            const span = document.createElement('span');
+            span.className = 'typed-word';
+            span.textContent = word;
+            aiOutput.appendChild(span);
+          }, 300 + i * 80);
+          typingTimers.push(tid);
+        });
+        const hideTid = setTimeout(() => {
+          cursor.style.display = 'none';
+        }, 300 + words.length * 80 + 400);
+        typingTimers.push(hideTid);
+      } else {
+        cursor.style.display = config.showCandidates ? '' : 'none';
+        if (config.highlight) {
+          const base = config.response.slice(0, -config.highlight.length);
+          aiOutput.innerHTML = base + '<span class="new-word">' + config.highlight + '</span>';
+        } else {
+          aiOutput.textContent = config.response;
+        }
+      }
+    }
+
+    function typeQuestionThen(text, callback) {
+      chatQuestion.textContent = '';
+      humanCursor.style.display = '';
+      let i = 0;
+      function typeNext() {
+        if (i < text.length) {
+          chatQuestion.textContent += text[i];
+          i++;
+          const tid = setTimeout(typeNext, 90 + Math.random() * 60);
+          typingTimers.push(tid);
+        } else {
+          humanCursor.style.display = 'none';
+          if (callback) {
+            const tid = setTimeout(callback, 450);
+            typingTimers.push(tid);
+          }
+        }
+      }
+      typeNext();
+    }
+
+    function typeAIResponseThen(tokens, callback) {
+      aiOutput.textContent = '';
+      cursor.style.display = '';
+      let i = 0;
+      function typeNext() {
+        if (i < tokens.length) {
+          const span = document.createElement('span');
+          span.className = 'typed-word';
+          span.textContent = tokens[i];
+          aiOutput.appendChild(span);
+          i++;
+          const tid = setTimeout(typeNext, 220 + Math.random() * 130);
+          typingTimers.push(tid);
+        } else {
+          if (callback) {
+            const tid = setTimeout(callback, 400);
+            typingTimers.push(tid);
+          }
+        }
+      }
+      typeNext();
+    }
+
+    function renderVisualization(stepIndex) {
+      if (stepIndex === currentStep || stepIndex < 0 || stepIndex >= stepsConfig.length) return;
+
+      const prevStep = currentStep;
+      currentStep = stepIndex;
+      const config = stepsConfig[stepIndex];
+
+      stopTyping();
+
+      /* ---- Update step card active states ---- */
+      document.querySelectorAll('.step').forEach(el => {
+        el.classList.toggle('active', parseInt(el.dataset.step) === stepIndex);
+      });
+
+      /* ---- Question & AI response ---- */
+      if (!questionTyped) {
+        /* First time: type question → type AI response tokens → show candidates */
+        questionTyped = true;
+        candidatesSection.style.display = 'none';
+        typeQuestionThen(config.question, () => {
+          typeAIResponseThen(config.responseTokens, () => {
+            if (config.showCandidates) {
+              candidatesSection.style.display = '';
+              candidatesLabel.textContent = config.label || '';
+              renderCandidates(config.candidates, config.showScores);
+            }
+          });
+        });
+      } else {
+        /* Subsequent steps: question already shown, update AI directly */
+        chatQuestion.textContent = config.question;
+        humanCursor.style.display = 'none';
+        showAIResponse(config);
+      }
+    }
+
+    /* ═══════════════════════════════════════
+       IntersectionObserver
+       ═══════════════════════════════════════ */
+    const observerOptions = {
+      rootMargin: '-35% 0px -35% 0px',
+      threshold: 0,
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = parseInt(entry.target.dataset.step);
+          renderVisualization(idx);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.step').forEach(step => {
+      observer.observe(step);
+    });
+
+    /* ═══════════════════════════════════════
+       Initial State
+       ═══════════════════════════════════════ */
+    chatQuestion.textContent = '';
+    aiOutput.textContent = '';
+    cursor.style.display = 'none';
+    humanCursor.style.display = 'none';
+  </script>
+
+</body>
+</html>
